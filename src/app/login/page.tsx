@@ -63,7 +63,7 @@ function LoginForm() {
   };
 
   return (
-    <div className="mx-auto grid min-h-[calc(100vh-8.5rem)] max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-8">
+    <div className="mx-auto grid min-h-[calc(100dvh-7.5rem)] max-w-6xl items-center gap-8 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-12 lg:px-8">
       {/* Left Editorial Brand Panel (Desktop) */}
       <div className="relative hidden overflow-hidden rounded-2xl border border-primary/20 bg-primary p-10 text-primary-foreground lg:col-span-6 lg:flex lg:min-h-[540px] lg:flex-col lg:justify-between">
         <div className="pointer-events-none absolute inset-0 opacity-15 [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:32px_32px]" />
@@ -165,7 +165,7 @@ function LoginForm() {
             <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
               {t("auth.demoAccounts")}
             </div>
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
+            <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Button
                 type="button"
                 variant="outline"

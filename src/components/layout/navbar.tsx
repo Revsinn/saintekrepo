@@ -55,18 +55,18 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:h-16 sm:gap-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link
           href="/"
-          className="flex min-w-0 items-center gap-2.5 text-foreground transition-opacity hover:opacity-90"
+          className="flex min-w-0 items-center gap-2 text-foreground transition-opacity hover:opacity-90 sm:gap-2.5"
         >
-          <BrandLogo size={34} />
+          <BrandLogo size={30} className="sm:h-[34px] sm:w-[34px]" />
           <div className="min-w-0 leading-none">
-            <div className="truncate font-serif text-lg font-semibold tracking-tight sm:text-xl">
+            <div className="truncate font-serif text-base font-semibold tracking-tight sm:text-xl">
               {t("common.appName")}
             </div>
-            <div className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            <div className="mt-0.5 truncate font-mono text-[9px] uppercase tracking-wider text-muted-foreground sm:text-[10px]">
               {t("common.faculty")}
             </div>
           </div>

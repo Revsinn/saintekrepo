@@ -83,9 +83,22 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html,
+  body {
+    overflow-x: clip;
+  }
   body {
     @apply bg-background text-foreground antialiased selection:bg-primary/15 selection:text-primary;
   }
+}
+
+/* Hide scrollbars cleanly on horizontal mobile chip/tab scrollers */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Subtle Swiss architectural grid for editorial hero */

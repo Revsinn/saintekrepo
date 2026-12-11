@@ -19,7 +19,7 @@ interface TabsNavProps {
 
 export function TabsNav({ tabs, value, onChange, className }: TabsNavProps) {
   return (
-    <div className="w-full overflow-x-auto pb-1 sm:w-auto sm:overflow-visible sm:pb-0">
+    <div className="no-scrollbar -mx-1 w-full overflow-x-auto px-1 pb-1 sm:mx-0 sm:w-auto sm:overflow-visible sm:px-0 sm:pb-0">
       <div
         role="tablist"
         className={cn(

@@ -155,7 +155,7 @@ export function UserDashboardClient() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
       {showForbidden && (
         <div className="flex items-center gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
           <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -189,40 +189,46 @@ export function UserDashboardClient() {
       </div>
 
       {/* Summary KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+          <CardHeader className="flex flex-row items-start justify-between gap-1 p-3 pb-1.5 sm:items-center sm:p-6 sm:pb-2">
+            <CardTitle className="text-[11px] font-medium leading-tight text-muted-foreground sm:text-sm">
               {t("dashboard.bookmarksCount")}
             </CardTitle>
-            <Bookmark className="h-4 w-4 text-primary" />
+            <Bookmark className="hidden h-4 w-4 shrink-0 text-primary sm:block" />
           </CardHeader>
-          <CardContent>
-            <div className="font-serif text-3xl font-semibold tabular-nums">{bookmarks.length}</div>
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className="font-serif text-2xl font-semibold tabular-nums sm:text-3xl">
+              {bookmarks.length}
+            </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+          <CardHeader className="flex flex-row items-start justify-between gap-1 p-3 pb-1.5 sm:items-center sm:p-6 sm:pb-2">
+            <CardTitle className="text-[11px] font-medium leading-tight text-muted-foreground sm:text-sm">
               {t("dashboard.historyCount")}
             </CardTitle>
-            <Clock className="h-4 w-4 text-primary" />
+            <Clock className="hidden h-4 w-4 shrink-0 text-primary sm:block" />
           </CardHeader>
-          <CardContent>
-            <div className="font-serif text-3xl font-semibold tabular-nums">{histories.length}</div>
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className="font-serif text-2xl font-semibold tabular-nums sm:text-3xl">
+              {histories.length}
+            </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+          <CardHeader className="flex flex-row items-start justify-between gap-1 p-3 pb-1.5 sm:items-center sm:p-6 sm:pb-2">
+            <CardTitle className="text-[11px] font-medium leading-tight text-muted-foreground sm:text-sm">
               {t("dashboard.uploadsCount")}
             </CardTitle>
-            <FileUp className="h-4 w-4 text-primary" />
+            <FileUp className="hidden h-4 w-4 shrink-0 text-primary sm:block" />
           </CardHeader>
-          <CardContent>
-            <div className="font-serif text-3xl font-semibold tabular-nums">{myDocuments.length}</div>
+          <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+            <div className="font-serif text-2xl font-semibold tabular-nums sm:text-3xl">
+              {myDocuments.length}
+            </div>
           </CardContent>
         </Card>
       </div>

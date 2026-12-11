@@ -301,7 +301,7 @@ export function DocumentDetailClient({ documentId }: { documentId: string }) {
 
   const actionButtons = (
     <div className="space-y-2">
-      <Button className="w-full" asChild>
+      <Button className="h-10 w-full sm:h-9" asChild>
         <a
           href={downloadUrl}
           onClick={() => {
@@ -315,17 +315,17 @@ export function DocumentDetailClient({ documentId }: { documentId: string }) {
         </a>
       </Button>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <Button
           type="button"
           variant={doc.isBookmarked ? "secondary" : "outline"}
-          className="w-full"
+          className="h-10 w-full sm:h-9"
           onClick={handleToggleBookmark}
           disabled={bookmarkLoading}
         >
           <Bookmark
             className={cn(
-              "h-4 w-4",
+              "h-4 w-4 shrink-0",
               doc.isBookmarked && "fill-primary text-primary"
             )}
           />
@@ -339,9 +339,9 @@ export function DocumentDetailClient({ documentId }: { documentId: string }) {
           </span>
         </Button>
 
-        <Button variant="outline" className="w-full" asChild>
+        <Button variant="outline" className="h-10 w-full sm:h-9" asChild>
           <a href={previewUrl} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="h-4 w-4" />
+            <ExternalLink className="h-4 w-4 shrink-0" />
             <span className="truncate">{t("detail.openNewTab")}</span>
           </a>
         </Button>
@@ -351,7 +351,7 @@ export function DocumentDetailClient({ documentId }: { documentId: string }) {
         type="button"
         variant="ghost"
         size="sm"
-        className="w-full border border-border/70 text-muted-foreground hover:text-foreground"
+        className="h-9 w-full border border-border/70 text-muted-foreground hover:text-foreground"
         onClick={handleCopyCitation}
       >
         {copiedCitation ? (
@@ -405,12 +405,12 @@ export function DocumentDetailClient({ documentId }: { documentId: string }) {
       </div>
 
       {/* 2-Column Academic Reader Layout */}
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-12">
         {/* Main Column (68%) */}
-        <div className="space-y-7 lg:col-span-8">
+        <div className="min-w-0 space-y-6 sm:space-y-7 lg:col-span-8">
           {/* Editorial Article Header */}
-          <article className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+          <article className="min-w-0 space-y-3.5 sm:space-y-4">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 font-mono text-[11px] sm:text-xs">
               <span
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-medium",
@@ -435,7 +435,7 @@ export function DocumentDetailClient({ documentId }: { documentId: string }) {
               <span className="text-muted-foreground">{doc.year}</span>
             </div>
 
-            <h1 className="font-serif text-2xl font-semibold leading-snug tracking-tight text-foreground sm:text-3xl lg:text-[2.15rem] lg:leading-[1.2]">
+            <h1 className="break-words font-serif text-xl font-semibold leading-snug tracking-tight text-foreground sm:text-3xl lg:text-[2.15rem] lg:leading-[1.2]">
               {doc.title}
             </h1>
 
@@ -490,7 +490,7 @@ export function DocumentDetailClient({ documentId }: { documentId: string }) {
                 title={doc.title}
                 loading="lazy"
                 onLoad={handlePreviewLoad}
-                className="h-[440px] w-full border-0 sm:h-[580px] lg:h-[680px]"
+                className="h-[400px] w-full border-0 sm:h-[580px] lg:h-[680px]"
               />
             </div>
           </Card>

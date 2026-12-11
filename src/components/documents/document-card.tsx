@@ -113,7 +113,7 @@ export function DocumentCard({
   return (
     <Link
       href={`/documents/${document.id}`}
-      className="group flex h-full flex-col rounded-xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-foreground/25 hover:shadow-md"
+      className="group flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-foreground/25 hover:shadow-md sm:p-5"
     >
       {/* Top Meta Row */}
       <div className="flex items-center justify-between gap-2">
@@ -142,7 +142,7 @@ export function DocumentCard({
       </div>
 
       {/* Editorial Title */}
-      <h3 className="mt-3.5 line-clamp-2 font-serif text-lg font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary">
+      <h3 className="mt-3 line-clamp-2 break-words font-serif text-[1.0625rem] font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary sm:mt-3.5 sm:text-lg">
         {document.title}
       </h3>
 
@@ -162,7 +162,7 @@ export function DocumentCard({
       </p>
 
       {/* Hairline Footer Metadata */}
-      <div className="mt-5 flex items-center justify-between gap-2 border-t border-border/80 pt-3.5 font-mono text-[11px] text-muted-foreground">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-t border-border/80 pt-3 font-mono text-[11px] text-muted-foreground sm:mt-5 sm:pt-3.5">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1">
             <Eye className="h-3.5 w-3.5" />

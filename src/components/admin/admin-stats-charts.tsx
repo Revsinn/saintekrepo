@@ -103,11 +103,11 @@ export function AdminStatsCharts({ stats }: { stats: StatsResponse }) {
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart
                   data={categoryData}
-                  margin={{ top: 10, right: 16, left: -12, bottom: 5 }}
+                  margin={{ top: 10, right: 12, left: -16, bottom: 5 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
-                  <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                  <XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip />
                   <Bar dataKey="count" name={t("admin.kpiDocuments")} radius={[6, 6, 0, 0]}>
                     {categoryData.map((entry, idx) => (
@@ -133,11 +133,11 @@ export function AdminStatsCharts({ stats }: { stats: StatsResponse }) {
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart
                   data={prodiData}
-                  margin={{ top: 10, right: 16, left: -12, bottom: 5 }}
+                  margin={{ top: 10, right: 12, left: -16, bottom: 5 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
-                  <XAxis dataKey="code" tick={{ fontSize: 12 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                  <XAxis dataKey="code" interval={0} tick={{ fontSize: 11 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip
                     formatter={(value) => [value, t("admin.kpiDocuments")]}
                     labelFormatter={(_label, payload) =>

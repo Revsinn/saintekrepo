@@ -124,18 +124,13 @@ export function CatalogClient({
       <section className="relative overflow-hidden border-b border-border/80 bg-editorial-grid">
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/40 via-background/80 to-background" />
 
-        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+        <div className="relative mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground shadow-2xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              {t("home.badge")}
-            </div>
-
-            <h1 className="mt-4 font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-5xl sm:leading-[1.12]">
+            <h1 className="font-serif text-[1.75rem] font-semibold leading-[1.18] tracking-tight text-foreground sm:text-5xl sm:leading-[1.12]">
               {t("home.title")}
             </h1>
 
-            <p className="mt-3.5 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:mt-3.5 sm:text-base">
               {t("home.subtitle")}
             </p>
           </div>
@@ -143,7 +138,7 @@ export function CatalogClient({
           {/* Elevated Command Search Bar */}
           <form
             onSubmit={handleSearchSubmit}
-            className="mt-7 max-w-3xl rounded-xl border border-border bg-card p-1.5 shadow-sm transition-shadow focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-ring/25"
+            className="mt-5 max-w-3xl rounded-xl border border-border bg-card p-1.5 shadow-sm transition-shadow focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-ring/25 sm:mt-7"
           >
             <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
               <div className="relative flex-1">
@@ -156,14 +151,14 @@ export function CatalogClient({
                   className="h-10 w-full bg-transparent pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
                 />
               </div>
-              <Button type="submit" size="lg" className="h-10 rounded-lg px-6">
+              <Button type="submit" size="lg" className="h-10 w-full rounded-lg px-6 sm:w-auto">
                 {t("common.search")}
               </Button>
             </div>
           </form>
 
           {/* Editorial Typographic Metrics Strip */}
-          <div className="mt-8 grid grid-cols-2 gap-y-4 border-t border-border/80 pt-6 sm:flex sm:flex-wrap sm:items-center sm:gap-x-10">
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border/80 pt-5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-x-10 sm:pt-6">
             {[
               {
                 label: t("home.statsDocuments"),
@@ -182,11 +177,14 @@ export function CatalogClient({
                 value: initialSummary.totalDownloads,
               },
             ].map((stat) => (
-              <div key={stat.label} className="flex items-baseline gap-2.5">
-                <span className="font-serif text-2xl font-semibold tabular-nums text-foreground sm:text-3xl">
+              <div
+                key={stat.label}
+                className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2.5"
+              >
+                <span className="font-serif text-2xl font-semibold tabular-nums leading-none text-foreground sm:text-3xl">
                   {stat.value.toLocaleString()}
                 </span>
-                <span className="text-xs font-medium text-muted-foreground">
+                <span className="text-[11px] font-medium text-muted-foreground sm:text-xs">
                   {stat.label}
                 </span>
               </div>
@@ -196,10 +194,10 @@ export function CatalogClient({
       </section>
 
       {/* Catalog Controls & Results */}
-      <section className="mx-auto max-w-7xl px-4 pt-7 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-7 lg:px-8">
         {/* 1-Click Quick Category Pills */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="-mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
+          <div className="no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0">
             <button
               type="button"
               onClick={() => {
@@ -246,8 +244,8 @@ export function CatalogClient({
           </div>
 
           {/* Secondary Filters + Grid/List Toggle */}
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-            <div className="min-w-[180px] flex-1 sm:flex-none">
+          <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+            <div className="w-full sm:w-auto sm:min-w-[185px]">
               <Select
                 aria-label={t("home.filterProdi")}
                 value={studyProgramId}
@@ -255,7 +253,7 @@ export function CatalogClient({
                   setStudyProgramId(e.target.value);
                   setPage(1);
                 }}
-                className="bg-card"
+                className="h-10 bg-card sm:h-9"
               >
                 <option value="">{t("home.filterProdi")}</option>
                 {initialStudyPrograms.map((sp) => (
@@ -266,7 +264,7 @@ export function CatalogClient({
               </Select>
             </div>
 
-            <div className="min-w-[155px] flex-1 sm:flex-none">
+            <div className="w-full sm:w-auto sm:min-w-[155px]">
               <Select
                 aria-label={t("home.sortLabel")}
                 value={sort}
@@ -274,7 +272,7 @@ export function CatalogClient({
                   setSort(e.target.value);
                   setPage(1);
                 }}
-                className="bg-card"
+                className="h-10 bg-card sm:h-9"
               >
                 <option value="newest">{t("home.sortNewest")}</option>
                 <option value="oldest">{t("home.sortOldest")}</option>
@@ -335,7 +333,7 @@ export function CatalogClient({
         </div>
 
         {/* Result Meta Bar */}
-        <div className="mt-5 flex items-center justify-between border-b border-border/70 pb-3 font-mono text-xs text-muted-foreground">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3 font-mono text-[11px] text-muted-foreground sm:mt-5 sm:text-xs">
           <span>
             {t("common.showing", {
               count: documents.length,
