@@ -120,7 +120,12 @@ export async function GET() {
         byYear,
         topDocuments,
       },
-      { status: 200 }
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "public, max-age=15, stale-while-revalidate=30",
+        },
+      }
     );
   } catch (error) {
     console.error("[GET /api/stats]", error);

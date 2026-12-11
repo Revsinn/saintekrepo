@@ -1,7 +1,7 @@
 import { AccessAction } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSession } from "@/lib/auth";
-import { readPdfFile, sanitizeDisplayFileName } from "@/lib/file-storage";
+import { openPdfReadStream, sanitizeDisplayFileName } from "@/lib/file-storage";
 import { prisma } from "@/lib/prisma";
 
 interface RouteContext {
@@ -31,8 +31,8 @@ export async function GET(request: NextRequest, context: RouteContext) {
       );
     }
 
-    const fileBuffer = await readPdfFile(document.filePath);
-    if (!fileBuffer) {
+    const pdfStreamResult = await openPdfReadStream(document.filePath);
+    if (!pdfStreamResult) {
       return NextResponse.json(
         { error: "File fisik PDF tidak ditemukan di server." },
         { status: 404 }
@@ -71,11 +71,11 @@ export async function GET(request: NextRequest, context: RouteContext) {
     const encodedFileName = encodeURIComponent(safeFileName);
     const disposition = isDownload ? "attachment" : "inline";
 
-    return new NextResponse(new Uint8Array(fileBuffer), {
+    return new NextResponse(pdfStreamResult.stream, {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Length": String(fileBuffer.length),
+        "Content-Length": String(pdfStreamResult.size),
         "Content-Disposition": `${disposition}; filename="${safeFileName}"; filename*=UTF-8''${encodedFileName}`,
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, no-store",

@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
+import { createReadStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { Readable } from "node:stream";
 
 export const MAX_PDF_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
 export const UPLOAD_RELATIVE_DIR = "storage/uploads";
@@ -182,6 +184,32 @@ export async function readPdfFile(storedFilePath: string): Promise<Buffer | null
   try {
     const absolutePath = resolveSafeUploadPath(storedFilePath);
     return await fs.readFile(absolutePath);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException)?.code;
+    if (code === "ENOENT") {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Membuka file PDF sebagai Web ReadableStream (chunk 64 KB) agar hemat RAM
+ * saat melayani banyak preview/download bersamaan hingga 15 MB.
+ */
+export async function openPdfReadStream(
+  storedFilePath: string
+): Promise<{ stream: ReadableStream<Uint8Array>; size: number } | null> {
+  try {
+    const absolutePath = resolveSafeUploadPath(storedFilePath);
+    const stat = await fs.stat(absolutePath);
+    if (!stat.isFile()) return null;
+
+    const nodeStream = createReadStream(absolutePath, {
+      highWaterMark: 64 * 1024,
+    });
+    const webStream = Readable.toWeb(nodeStream) as ReadableStream<Uint8Array>;
+    return { stream: webStream, size: stat.size };
   } catch (error) {
     const code = (error as NodeJS.ErrnoException)?.code;
     if (code === "ENOENT") {

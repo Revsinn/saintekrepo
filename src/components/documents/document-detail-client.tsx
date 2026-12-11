@@ -488,6 +488,7 @@ export function DocumentDetailClient({ documentId }: { documentId: string }) {
                 key={previewVersionKey}
                 src={previewUrl}
                 title={doc.title}
+                loading="lazy"
                 onLoad={handlePreviewLoad}
                 className="h-[440px] w-full border-0 sm:h-[580px] lg:h-[680px]"
               />

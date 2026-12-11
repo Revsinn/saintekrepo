@@ -12,7 +12,15 @@ export async function GET() {
       },
     });
 
-    return NextResponse.json({ data: studyPrograms }, { status: 200 });
+    return NextResponse.json(
+      { data: studyPrograms },
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
+        },
+      }
+    );
   } catch (error) {
     console.error("[GET /api/study-programs]", error);
     return NextResponse.json(

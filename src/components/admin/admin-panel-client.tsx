@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   BarChart3,
@@ -26,10 +27,7 @@ import {
   type DocumentItemDTO,
   type StudyProgramDTO,
 } from "@/lib/format";
-import {
-  AdminStatsCharts,
-  type StatsResponse,
-} from "@/components/admin/admin-stats-charts";
+import type { StatsResponse } from "@/components/admin/admin-stats-charts";
 import { DocumentFormDialog } from "@/components/documents/document-form-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -49,6 +47,22 @@ import { TabsNav } from "@/components/ui/tabs";
 
 const CATEGORIES = ["JURNAL", "SKRIPSI", "PENELITIAN", "ARTIKEL", "LAPORAN"] as const;
 const ADMIN_PAGE_SIZE = 10;
+
+const AdminStatsCharts = dynamic(
+  () =>
+    import("@/components/admin/admin-stats-charts").then(
+      (mod) => mod.AdminStatsCharts
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Skeleton className="h-[320px] w-full rounded-xl" />
+        <Skeleton className="h-[320px] w-full rounded-xl" />
+      </div>
+    ),
+  }
+);
 
 interface AdminUserRow {
   id: string;

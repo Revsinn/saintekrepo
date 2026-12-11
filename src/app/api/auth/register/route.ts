@@ -2,10 +2,24 @@ import { Role } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { createSessionCookie, hashPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { registerSchema } from "@/lib/validations/auth";
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rate = checkRateLimit(`register:${ip}`, 5, 60_000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          error: `Terlalu banyak permintaan registrasi. Silakan coba lagi dalam ${rate.retryAfterSeconds} detik.`,
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        }
+      );
+    }
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object") {
       return NextResponse.json(

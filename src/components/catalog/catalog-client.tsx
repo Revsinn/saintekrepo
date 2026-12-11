@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -31,16 +31,28 @@ interface SummaryStats {
   totalDownloads: number;
 }
 
+interface PaginationInfo {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
 interface CatalogClientProps {
   initialStudyPrograms: StudyProgramDTO[];
   initialSummary: SummaryStats;
+  initialDocuments: DocumentItemDTO[];
+  initialPagination: PaginationInfo;
 }
 
 export function CatalogClient({
   initialStudyPrograms,
   initialSummary,
+  initialDocuments,
+  initialPagination,
 }: CatalogClientProps) {
   const { t, getStudyProgramName } = useLanguage();
+  const skipInitialFetchRef = useRef(true);
 
   const [searchInput, setSearchInput] = useState("");
   const [query, setQuery] = useState("");
@@ -50,14 +62,9 @@ export function CatalogClient({
   const [page, setPage] = useState(1);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  const [documents, setDocuments] = useState<DocumentItemDTO[]>([]);
-  const [pagination, setPagination] = useState({
-    page: 1,
-    limit: 9,
-    total: 0,
-    totalPages: 1,
-  });
-  const [loading, setLoading] = useState(true);
+  const [documents, setDocuments] = useState<DocumentItemDTO[]>(initialDocuments);
+  const [pagination, setPagination] = useState<PaginationInfo>(initialPagination);
+  const [loading, setLoading] = useState(false);
 
   const fetchDocuments = useCallback(async () => {
     setLoading(true);
@@ -85,6 +92,10 @@ export function CatalogClient({
   }, [query, category, studyProgramId, sort, page]);
 
   useEffect(() => {
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
     fetchDocuments();
   }, [fetchDocuments]);
 
