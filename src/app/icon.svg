@@ -1,0 +1,18 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="12" y1="10" x2="38" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg)"/>
+  <ellipse cx="24" cy="17" rx="12" ry="5.5" transform="rotate(-14 24 17)" stroke="url(#accent)" stroke-width="2"/>
+  <circle cx="34.5" cy="14.5" r="2.6" fill="#fbbf24"/>
+  <circle cx="14.2" cy="19.3" r="1.9" fill="#38bdf8"/>
+  <path d="M11.5 23.5C15.5 22.2 20 22.8 24 25.4C28 22.8 32.5 22.2 36.5 23.5V35.5C32.5 34.2 28 34.8 24 37.3C20 34.8 15.5 34.2 11.5 35.5V23.5Z" fill="#ffffff"/>
+  <path d="M24 25.4V37.3" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.env
+.env.local
+.DS_Store
+tsconfig.tsbuildinfo
+HANDOFF_MODUL_WINDY.md
+Metadata_Sampel_PDF_SaintekRepo.xlsx
+database/
+storage/uploads/*.pdf

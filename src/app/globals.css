@@ -1,0 +1,97 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-newsreader), Georgia, Cambria, serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.5rem;
+  /* Warm Editorial Paper Canvas */
+  --background: oklch(0.988 0.003 85);
+  --foreground: oklch(0.16 0.022 256);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.16 0.022 256);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.16 0.022 256);
+  /* Authoritative Oxford Navy */
+  --primary: oklch(0.265 0.075 256);
+  --primary-foreground: oklch(0.988 0.003 85);
+  --secondary: oklch(0.955 0.006 250);
+  --secondary-foreground: oklch(0.22 0.032 256);
+  --muted: oklch(0.962 0.005 90);
+  --muted-foreground: oklch(0.46 0.02 255);
+  --accent: oklch(0.948 0.012 250);
+  --accent-foreground: oklch(0.20 0.04 256);
+  --destructive: oklch(0.54 0.205 26);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.905 0.008 250);
+  --input: oklch(0.89 0.01 250);
+  --ring: oklch(0.34 0.095 256);
+}
+
+.dark {
+  --background: oklch(0.135 0.018 256);
+  --foreground: oklch(0.965 0.005 90);
+  --card: oklch(0.17 0.02 256);
+  --card-foreground: oklch(0.965 0.005 90);
+  --popover: oklch(0.17 0.02 256);
+  --popover-foreground: oklch(0.965 0.005 90);
+  --primary: oklch(0.66 0.135 252);
+  --primary-foreground: oklch(0.135 0.018 256);
+  --secondary: oklch(0.23 0.022 256);
+  --secondary-foreground: oklch(0.95 0.005 90);
+  --muted: oklch(0.215 0.02 256);
+  --muted-foreground: oklch(0.71 0.016 250);
+  --accent: oklch(0.25 0.028 256);
+  --accent-foreground: oklch(0.965 0.005 90);
+  --destructive: oklch(0.62 0.2 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.27 0.022 256);
+  --input: oklch(0.27 0.022 256);
+  --ring: oklch(0.66 0.135 252);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/15 selection:text-primary;
+  }
+}
+
+/* Subtle Swiss architectural grid for editorial hero */
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--border) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--border) 55%, transparent) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
