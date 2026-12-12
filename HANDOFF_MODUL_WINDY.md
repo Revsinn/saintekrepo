@@ -11,8 +11,9 @@ Dokumen ini merupakan bahan baku teknis lengkap dan akurat (diambil langsung dar
 | **Nama Aplikasi** | **SaintekRepo** |
 | **Subjudul** | Digital Repository Fakultas Sains dan Teknologi (FST) |
 | **Tujuan** | Platform repositori karya ilmiah terbuka (*open-access*) untuk pencarian, pratinjau PDF, pengunduhan, pengunggahan, pengarsipan, dan analitik dokumen akademik FST (Jurnal, Skripsi, Penelitian, Artikel, dan Laporan). |
-| **Arsitektur** | Full-stack Monolith Modular berbasis Next.js App Router (SSR + REST API Route Handlers + Edge Middleware) dengan penyimpanan file PDF lokal (`storage/uploads/`) dan relasional MySQL via Prisma ORM. |
-| **Desain UI/UX** | Akademik modern, kontras tinggi, responsif Desktop & Handphone (termasuk *mobile card view* di Panel Admin, tombol *Buka PDF Layar Penuh* di HP, dan logo SVG kustom + favicon). |
+| **Arsitektur** | Full-stack Monolith Modular berbasis Next.js App Router (SSR + REST API Route Handlers + Edge Middleware) dengan penyimpanan file PDF lokal (`storage/uploads/` atau `UPLOAD_DIR` untuk cloud volume), PDF streaming 64 KB hemat RAM, dan relasional MySQL via Prisma ORM. |
+| **Desain UI/UX** | **Academic Editorial Modern** (tipografi *Newsreader Serif* + *Geist Sans* + *Geist Mono*, Editorial Light Hero ber-grid arsitektural, 1-Click Category Pills, Grid/List View, Detail Dokumen 2 Kolom + Sticky Sidebar & Salin Sitasi APA, Split-Screen Auth), responsif Desktop & Handphone (*mobile card view* di Panel Admin, tombol *Buka PDF Layar Penuh* di HP, logo SVG kustom + favicon). |
+| **Dataset Final** | **19 dokumen PDF sampel asli** (`doc-fst-01` s.d. `doc-fst-19`) mencakup seluruh **8 Program Studi FST** & **5 Kategori**, lengkap dengan dump SQL siap impor di `database/fst_repository.sql`. |
 
 ### Daftar Tech Stack & Versi (`package.json`)
 
@@ -41,25 +42,29 @@ Dokumen ini merupakan bahan baku teknis lengkap dan akurat (diambil langsung dar
 
 ```text
 uas-pbp/
-├── .env.example                          # Template environment variable (DATABASE_URL, JWT_SECRET)
+├── .dockerignore                         # Pengecualian file saat build Docker/Railway
+├── .env.example                          # Template env (DATABASE_URL, JWT_SECRET, UPLOAD_DIR)
+├── Dockerfile                            # Container build Node 20 + OpenSSL untuk deploy Railway/Docker
+├── docker-entrypoint.sh                  # Auto db:push + 1x seed ke Volume saat boot pertama container
 ├── components.json                       # Konfigurasi shadcn/ui (style new-york, Tailwind v4)
-├── next.config.ts                        # Konfigurasi Next.js
-├── package.json                          # Dependensi & npm scripts (dev, build, db:push, db:seed)
+├── next.config.ts                        # HTTP Security Headers & outputFileTracingExcludes
+├── package.json                          # Dependensi & npm scripts (dev, build, start, db:push, db:seed)
 ├── README.md                             # Dokumentasi ringkas pengumpulan proyek
 ├── HANDOFF_MODUL_WINDY.md                # Dokumen bahan baku modul tutorial ini
-├── database/                             # (Disiapkan saat export) Dump SQL: fst_repository.sql
+├── database/
+│   └── fst_repository.sql                # Dump MySQL siap impor (6 tabel, 8 Prodi, 19 PDF asli, user demo)
 ├── prisma/
 │   ├── schema.prisma                     # Skema 6 model database MySQL + enum + index
-│   ├── seed.ts                           # Seeder idempoten (User, 8 Prodi FST, Dokumen, Interaksi)
-│   ├── seed-data.json                    # Data JSON eksternal (8 Prodi & daftar dokumen sampel)
-│   └── sample-pdfs/                      # Folder opsional untuk menaruh 15-20 file PDF asli tim
+│   ├── seed.ts                           # Seeder idempoten (User, 8 Prodi FST, 19 PDF asli, Interaksi)
+│   ├── seed-data.json                    # Metadata JSON 8 Prodi FST & 19 dokumen sampel asli
+│   └── sample-pdfs/                      # 19 file PDF sampel asli karya ilmiah FST
 ├── storage/
-│   └── uploads/                          # Penyimpanan fisik file PDF lokal berbasis UUID
+│   └── uploads/                          # Penyimpanan fisik file PDF lokal (19 PDF + upload baru berbasis UUID)
 └── src/
     ├── middleware.ts                     # Proteksi RBAC Edge Runtime (/admin, /dashboard, /api/admin)
     ├── messages/
-    │   ├── id.json                       # Kamus UI Bahasa Indonesia
-    │   └── en.json                       # Kamus UI Bahasa Inggris
+    │   ├── id.json                       # Kamus UI Bahasa Indonesia (185 key)
+    │   └── en.json                       # Kamus UI Bahasa Inggris (185 key, 100% sinkron)
     ├── contexts/
     │   ├── auth-context.tsx              # State sesi user aktif & aksi logout
     │   ├── language-context.tsx          # i18n React Context + cookie fst_repo_lang (tanpa reload)
@@ -68,41 +73,42 @@ uas-pbp/
     │   ├── prisma.ts                     # Singleton PrismaClient
     │   ├── jwt.ts                        # Helper JWT Edge-safe (jose + cookie HttpOnly)
     │   ├── auth.ts                       # Helper bcryptjs, getCurrentUser, requireAuth, requireAdmin
-    │   ├── file-storage.ts               # Validasi ketat PDF (%PDF, MIME, 15MB), UUID, anti-traversal
-    │   ├── format.ts                     # Format ukuran file, tanggal ID/EN, warna badge, tipe DTO
+    │   ├── rate-limit.ts                 # In-memory rate limiter anti brute-force (login & register)
+    │   ├── file-storage.ts               # Validasi ketat PDF (%PDF, MIME, 15MB), UPLOAD_DIR, streaming 64KB
+    │   ├── format.ts                     # Format ukuran file, tanggal ID/EN, editorial badge, tipe DTO
     │   ├── utils.ts                      # Helper cn() untuk Tailwind
     │   └── validations/
     │       ├── auth.ts                   # Skema Zod login & register
     │       └── document.ts               # Skema Zod dokumen & rating/review
     ├── components/
     │   ├── brand/logo.tsx                # Logo SVG kustom SaintekRepo
-    │   ├── layout/                       # Navbar (Language Switcher ID/EN + mobile menu) & Footer
+    │   ├── layout/                       # Navbar (segmented toggle ID/EN + mobile menu) & Footer
     │   ├── ui/                           # Primitif shadcn/ui (button, card, badge, dialog, table, tabs, dll.)
-    │   ├── catalog/catalog-client.tsx    # Halaman Beranda/Katalog (Hero KPI, search, filter, sort, pagination)
-    │   ├── documents/                    # DocumentCard, DocumentFormDialog, DocumentDetailClient (PDF Reader)
+    │   ├── catalog/catalog-client.tsx    # Beranda/Katalog (Editorial Hero, 1-Click Pills, Grid/List, Pagination)
+    │   ├── documents/                    # DocumentCard, DocumentFormDialog, DocumentDetailClient (2-Col + APA)
     │   ├── dashboard/user-dashboard-client.tsx  # Dashboard User (Bookmark, Riwayat Akses, Dokumen Saya)
-    │   └── admin/                        # AdminPanelClient (CRUD Dokumen & User) + AdminStatsCharts (Recharts)
+    │   └── admin/                        # AdminPanelClient (CRUD + Dynamic Recharts) & AdminStatsCharts
     └── app/
         ├── icon.svg                      # Favicon SVG kustom SaintekRepo
-        ├── globals.css                   # Tema akademik kontras tinggi (Tailwind v4 + CSS variables)
-        ├── layout.tsx                    # Root layout + SSR hydration bahasa & sesi user
-        ├── page.tsx                      # Beranda / Katalog Dokumen
-        ├── login/page.tsx                # Halaman Login + tombol demo cepat Admin/Mahasiswa
-        ├── register/page.tsx             # Halaman Registrasi akun baru
-        ├── documents/[id]/page.tsx       # Halaman Detail Dokumen + PDF Reader + Review + Bookmark
+        ├── globals.css                   # Tema Academic Editorial (Newsreader + Geist, .bg-editorial-grid)
+        ├── layout.tsx                    # Root layout + font Google + SSR hydration bahasa & sesi user
+        ├── page.tsx                      # Beranda SSR (render instan 9 dokumen halaman pertama)
+        ├── login/page.tsx                # Halaman Login Split-Screen + tombol demo cepat Admin/Mahasiswa
+        ├── register/page.tsx             # Halaman Registrasi Split-Screen
+        ├── documents/[id]/page.tsx       # Detail Dokumen 2 Kolom + PDF Reader + Sitasi APA + Review + Bookmark
         ├── dashboard/page.tsx            # Halaman Dashboard User (USER & ADMIN)
         ├── admin/page.tsx                # Halaman Panel Admin (khusus ADMIN)
         └── api/
-            ├── auth/{login,register,logout,me}/route.ts
+            ├── auth/{login,register,logout,me}/route.ts  # Auth + Rate Limiter (login 10/m, register 5/m)
             ├── documents/route.ts                     # GET (search/filter/sort/paginate), POST (multipart)
             ├── documents/[id]/route.ts                # GET detail, PATCH (JSON/multipart), DELETE (+hapus file)
-            ├── documents/[id]/file/route.ts           # GET ?mode=preview|download + AccessHistory + counter
+            ├── documents/[id]/file/route.ts           # GET ?mode=preview|download (64KB stream) + AccessHistory
             ├── documents/[id]/bookmark/route.ts       # GET, POST (toggle), DELETE bookmark
             ├── documents/[id]/reviews/route.ts        # GET, POST (upsert 1-5), DELETE review
             ├── bookmarks/route.ts                     # GET daftar bookmark user aktif
             ├── history/route.ts                       # GET & DELETE riwayat akses user aktif
-            ├── stats/route.ts                         # GET agregasi KPI, per kategori, per prodi, top 5
-            ├── study-programs/route.ts                # GET daftar 8 Program Studi FST
+            ├── stats/route.ts                         # GET agregasi KPI, kategori, prodi, top 5 (+Cache-Control)
+            ├── study-programs/route.ts                # GET daftar 8 Program Studi FST (+Cache-Control)
             └── admin/users/{route.ts,[id]/route.ts}   # GET, PATCH role, DELETE user (khusus ADMIN)
 ```
 
@@ -355,9 +361,9 @@ if (q) {
 - Disimpan di tabel `study_programs` dan diekspos lewat `GET /api/study-programs`:
   `TI` (Teknik Informatika / *Informatics Engineering*), `SI` (Sistem Informasi / *Information Systems*), `MTK` (Matematika / *Mathematics*), `FIS` (Fisika / *Physics*), `KIM` (Kimia / *Chemistry*), `BIO` (Biologi / *Biology*), `AGR` (Agribisnis / *Agribusiness*), dan `TP` (Teknik Pertambangan / *Mining Engineering*).
 
-#### Fitur 6 — Embedded PDF Reader (`src/app/api/documents/[id]/file/route.ts` & `document-detail-client.tsx`)
-- Endpoint `GET /api/documents/[id]/file?mode=preview` mengirim header `Content-Type: application/pdf` dan `Content-Disposition: inline`.
-- Di halaman Detail Dokumen, `<iframe>` memakai kunci versi `?mode=preview&v=<updatedAt>` agar otomatis me-refresh saat PDF diganti, disertai tombol **Buka PDF Layar Penuh** khusus pengguna browser HP.
+#### Fitur 6 — Embedded PDF Reader & Salin Sitasi APA (`src/app/api/documents/[id]/file/route.ts` & `document-detail-client.tsx`)
+- Endpoint `GET /api/documents/[id]/file?mode=preview` mengirim header `Content-Type: application/pdf` dan `Content-Disposition: inline` menggunakan **Web `ReadableStream` chunk 64 KB** agar hemat RAM.
+- Di halaman Detail Dokumen (layout 2 kolom dengan *Sticky Sidebar* di desktop), `<iframe>` memakai `loading="lazy"` dan kunci versi `?mode=preview&v=<updatedAt>` agar otomatis me-refresh saat PDF diganti, disertai tombol **Buka PDF Layar Penuh** di HP dan **Salin Sitasi (APA)** 1-klik.
 
 #### Fitur 7 — Autentikasi & RBAC (`ADMIN` vs `USER`)
 - Registrasi selalu menetapkan `role: Role.USER` di sisi server (mencegah *privilege escalation*).
@@ -414,6 +420,25 @@ await prisma.$transaction([
 
 #### Bonus 6 — Riwayat Akses (`GET/DELETE /api/history`)
 - Setiap aktivitas `VIEW` (pratinjau PDF) dan `DOWNLOAD` (unduh PDF) dari user yang login tercatat otomatis di tabel `access_histories` dan dapat dilihat di Dashboard User (dilengkapi filter `VIEW` / `DOWNLOAD` dan tombol *Bersihkan Riwayat*).
+
+---
+
+### 4.5 Optimasi Keamanan, Efisiensi RAM & Performa (Nilai Plus Modul)
+
+Bagian ini dapat ditambahkan sebagai sub-bab keunggulan arsitektur di modul tutorial:
+
+1. **Streaming PDF Hemat RAM (`openPdfReadStream` di `src/lib/file-storage.ts`):**
+   - Alih-alih membaca seluruh file PDF ke memori (`fs.readFile`), server membuka `fs.createReadStream(..., { highWaterMark: 64 * 1024 })` dan mengonversinya ke Web `ReadableStream` (`Readable.toWeb`). Pemakaian RAM untuk mengirim PDF hingga 15 MB turun dari ~30 MB menjadi **< 1 MB per request**.
+   - Mendukung `process.env.UPLOAD_DIR` (fallback `storage/uploads`) sehingga portabel antara XAMPP lokal dan Persistent Volume cloud (Railway/Docker).
+2. **HTTP Security Headers (`next.config.ts`):**
+   - Menetapkan `X-Frame-Options: SAMEORIGIN` (anti *clickjacking* lintas domain tanpa memblokir `<iframe>` PDF internal), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, dan `poweredByHeader: false`.
+3. **Rate Limiting Anti Brute-Force (`src/lib/rate-limit.ts`):**
+   - Membatasi `POST /api/auth/login` (maks. 10x/menit/IP) dan `POST /api/auth/register` (maks. 5x/menit/IP) dengan status `429 Too Many Requests` + header `Retry-After` serta *auto-pruning* agar tidak terjadi *memory leak*.
+4. **SSR Initial Catalog & HTTP Caching:**
+   - `src/app/page.tsx` merender 9 dokumen halaman pertama langsung via SSR (0ms tanpa kedip skeleton).
+   - `GET /api/study-programs` memakai `Cache-Control: public, max-age=300, stale-while-revalidate=600` dan `GET /api/stats` memakai `Cache-Control: public, max-age=15, stale-while-revalidate=30`.
+5. **Code-Splitting Recharts (`next/dynamic`):**
+   - Grafik Recharts di `AdminPanelClient` dimuat dinamis (`ssr: false`), memangkas First Load JS `/admin` sebesar **51%** (dari 277 kB menjadi **136 kB**).
 
 ---
 
@@ -505,29 +530,17 @@ Pastikan folder `database/` sudah dibuat (`mkdir -p database`), lalu jalankan se
   3. Pilih database `fst_repository` → buka tab **Import** → pilih file `database/fst_repository.sql` → klik **Import / Go**.
   4. Jangan lupa sertakan folder `storage/uploads/` berisi file PDF agar seluruh dokumen di database langsung bisa di-preview dan diunduh.
 
-### 6.4 Menambahkan 15–20 Data PDF Sampel Asli Tanpa Mengubah `prisma/seed.ts`
+### 6.4 Ringkasan 19 Data PDF Sampel Asli (`prisma/seed-data.json`)
 
-1. Letakkan 15–20 file PDF asli dari tim ke folder `prisma/sample-pdfs/` (contoh: `prisma/sample-pdfs/skripsi-ti-01.pdf`).
-2. Buka `prisma/seed-data.json` dan tambahkan objek dokumen baru pada array `"documents"`, misalnya:
-   ```json
-   {
-     "id": "seed-doc-06",
-     "title": "Judul Karya Ilmiah Asli",
-     "authors": "Nama Penulis 1; Nama Penulis 2",
-     "year": 2025,
-     "abstract": "Abstrak karya ilmiah minimal 20 karakter...",
-     "keywords": "kata kunci 1, kata kunci 2",
-     "category": "SKRIPSI",
-     "fileName": "skripsi-ti-01.pdf",
-     "filePath": "storage/uploads/seed-doc-06.pdf",
-     "sourceFile": "prisma/sample-pdfs/skripsi-ti-01.pdf",
-     "viewCount": 12,
-     "downloadCount": 5,
-     "studyProgramCode": "TI",
-     "uploadedByEmail": "admin@fst.ac.id"
-   }
-   ```
-3. Jalankan `npm run db:seed`. Skrip `prisma/seed.ts` otomatis memvalidasi header `%PDF`, menyalin PDF asli ke `storage/uploads/`, menghitung `fileSize` aktual, dan menyimpannya ke MySQL secara idempoten.
+Aplikasi final sudah terintegrasi dengan **19 dokumen PDF sampel asli** (`doc-fst-01` s.d. `doc-fst-19`) yang tersimpan di `prisma/sample-pdfs/` dan otomatis disalin ke `storage/uploads/` saat `npm run db:seed`:
+- **Distribusi 8 Program Studi FST:** `TI` (3), `KIM` (3), `AGR` (3), `SI` (2), `MTK` (2), `FIS` (2), `BIO` (2), `TP` (2) — **Total: 19 dokumen**.
+- **Distribusi 5 Kategori:** `SKRIPSI` (8), `JURNAL` (6), `ARTIKEL` (3), `PENELITIAN` (1), `LAPORAN` (1) — **Total: 19 dokumen**.
+- File dump database siap impor juga sudah tersedia di `database/fst_repository.sql` (**36 KB**).
+
+Untuk menambah dokumen sampel baru tanpa mengubah kode `prisma/seed.ts`:
+1. Letakkan file PDF asli ke folder `prisma/sample-pdfs/`.
+2. Tambahkan objek dokumen baru pada array `"documents"` di `prisma/seed-data.json` dengan mengisi `"sourceFile": "prisma/sample-pdfs/nama-file.pdf"`.
+3. Jalankan `npm run db:seed`. Skrip `prisma/seed.ts` otomatis memvalidasi header `%PDF`, menyalin PDF asli ke `UPLOAD_DIR` / `storage/uploads/`, menghitung `fileSize` aktual, dan menyimpannya ke MySQL secara idempoten.
 
 ### 6.5 Daftar Akun Demo (Hasil Seed)
 
@@ -535,3 +548,6 @@ Pastikan folder `database/` sudah dibuat (`mkdir -p database`), lalu jalankan se
 |---|---|---|---|
 | **Administrator** | `admin@fst.ac.id` | `AdminFST123!` | Katalog, PDF Reader, Dashboard, **Panel Admin (Statistik Recharts, CRUD Semua Dokumen, Manajemen User)** |
 | **Mahasiswa / User** | `mahasiswa@fst.ac.id` | `UserFST123!` | Katalog, PDF Reader, Bookmark, Rating/Ulasan, **Dashboard User (Bookmark, Riwayat Akses, Unggah Dokumen Saya)** |
+
+### 6.6 Catatan Deploy QA (Opsional — Railway / Docker)
+Proyek ini juga sudah dilengkapi `Dockerfile` dan `docker-entrypoint.sh` untuk kebutuhan QA online (mis. Railway + MySQL service + Persistent Volume `/data/uploads` dengan env `UPLOAD_DIR=/data/uploads`), tanpa mengubah alur setup lokal XAMPP/Laragon untuk pengumpulan tugas dosen.
